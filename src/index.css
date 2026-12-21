@@ -1,0 +1,81 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/inter-tight';
+
+@theme {
+  --color-bg: #0f1110;
+  --color-surface: #1a1d1b;
+  --color-line: #262a28;
+  --color-line-soft: #1c201e;
+  --color-field: #333835;
+  --color-ink: #ece9e2;
+  --color-muted: #8e918c;
+  --color-faint: #6b6f6a;
+  --color-accent: #c2a878;
+  --color-accent-line: #4a4335;
+  --color-danger: #d98c7a;
+  --font-sans: 'Inter Variable', Inter, system-ui, sans-serif;
+  --font-display: 'Inter Tight Variable', 'Inter Tight', 'Inter Variable', system-ui, sans-serif;
+}
+
+@layer base {
+  html,
+  body {
+    background: var(--color-bg);
+    color: var(--color-ink);
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+  }
+  body {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  input,
+  select,
+  textarea,
+  button {
+    font: inherit;
+    color: inherit;
+  }
+  input::placeholder {
+    color: #5e625e;
+  }
+  input[type='date']::-webkit-calendar-picker-indicator,
+  input[type='time']::-webkit-calendar-picker-indicator {
+    filter: invert(0.6);
+  }
+  :focus-visible {
+    outline: 1px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+}
+
+@utility eyebrow {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+@utility field {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--color-field);
+  border-radius: 0;
+  padding: 6px 0 10px;
+  font-size: 16px;
+  outline: none;
+  appearance: none;
+  &:focus {
+    border-bottom-color: var(--color-ink);
+  }
+}
+
+@utility pt-safe {
+  padding-top: max(env(safe-area-inset-top), 0px);
+}
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}

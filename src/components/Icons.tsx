@@ -1,0 +1,42 @@
+import type { SVGProps } from 'react'
+
+const base = (size: number): SVGProps<SVGSVGElement> => ({
+  width: size,
+  height: size,
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 1.5,
+  strokeLinecap: 'round',
+  strokeLinejoin: 'round',
+  'aria-hidden': true,
+})
+
+export const HomeIcon = ({ size = 22 }) => (
+  <svg {...base(size)}><path d="M4 11l8-6 8 6v9h-5v-6h-6v6H4z" /></svg>
+)
+export const CameraIcon = ({ size = 22 }) => (
+  <svg {...base(size)}><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>
+)
+export const FishIcon = ({ size = 22 }) => (
+  <svg {...base(size)}>
+    <path d="M3 12c3-4.5 8-5.5 12-3 1.5.9 2.6 1.9 3.5 3-.9 1.1-2 2.1-3.5 3-4 2.5-9 1.5-12-3z" />
+    <path d="M18.5 12L21 9v6z" />
+    <circle cx="7.5" cy="11.3" r=".6" />
+  </svg>
+)
+export const PinIcon = ({ size = 16 }) => (
+  <svg {...base(size)}><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
+)
+export const CloseIcon = ({ size = 20 }) => (
+  <svg {...base(size)}><path d="M6 6l12 12M18 6L6 18" /></svg>
+)
+export const BackIcon = ({ size = 16 }) => (
+  <svg {...base(size)}><path d="M15 5l-7 7 7 7" /></svg>
+)
+export const ChevronDownIcon = ({ size = 16 }) => (
+  <svg {...base(size)}><path d="M6 9l6 6 6-6" /></svg>
+)
+export const ChevronRightIcon = ({ size = 16 }) => (
+  <svg {...base(size)}><path d="M9 6l6 6-6 6" /></svg>
+)
