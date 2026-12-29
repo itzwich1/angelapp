@@ -1,7 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../lib/db'
-import { fmtDate, fmtLength, fmtWeight } from '../lib/format'
+import { fmtDate, fmtLength, fmtPoints, fmtWeight } from '../lib/format'
 import { best } from '../lib/stats'
+import { mismatch, pointsOf } from '../lib/tournament'
 import { navigate } from '../lib/router'
 import { Photo } from '../components/Photo'
 import { BackIcon, PinIcon } from '../components/Icons'
@@ -14,7 +15,8 @@ export function CatchDetail({ id }: { id: number }) {
     if (!c) return null
     const species = await db.species.get(c.speciesId)
     const siblings = await db.catches.where('speciesId').equals(c.speciesId).toArray()
-    return { c, species, isRecord: best(siblings)?.id === c.id }
+    const tournament = c.tournamentId === undefined ? undefined : await db.tournaments.get(c.tournamentId)
+    return { c, species, tournament, isRecord: best(siblings)?.id === c.id }
   }, [id])
 
   if (data === undefined) return <Screen>{null}</Screen>
@@ -24,7 +26,7 @@ export function CatchDetail({ id }: { id: number }) {
         <p className="pt-14 text-muted">Dieser Fang wurde gelöscht.</p>
       </Screen>
     )
-  const { c, species, isRecord } = data
+  const { c, species, tournament, isRecord } = data
 
   async function remove() {
     await db.catches.delete(c.id)
@@ -60,6 +62,19 @@ export function CatchDetail({ id }: { id: number }) {
             <dd className="text-right text-[15px]">{v}</dd>
           </div>
         ))}
+        {tournament && (
+          <div className="flex justify-between gap-4 border-b border-line-soft py-3">
+            <dt className="text-sm text-muted">Turnier</dt>
+            <dd className="min-w-0 text-right text-[15px]">
+              <a href={`#/turniere/${tournament.id}`} className="block truncate underline decoration-field underline-offset-4">
+                {tournament.name}
+              </a>
+              <span className="mt-0.5 block text-xs text-accent">
+                {mismatch(tournament, c) ? 'zählt nicht' : fmtPoints(pointsOf(tournament, c))}
+              </span>
+            </dd>
+          </div>
+        )}
       </dl>
 
       {c.lat !== undefined && c.lng !== undefined && (

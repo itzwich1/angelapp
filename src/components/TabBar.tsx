@@ -1,8 +1,9 @@
-import { CameraIcon, FishIcon, HomeIcon } from './Icons'
+import { CameraIcon, CupIcon, FishIcon, HomeIcon } from './Icons'
 
 const tabs = [
   { href: '#/', key: '', label: 'Start', Icon: HomeIcon },
   { href: '#/fang/neu', key: 'fang', label: 'Fang', Icon: CameraIcon },
+  { href: '#/turniere', key: 'turniere', label: 'Turniere', Icon: CupIcon },
   { href: '#/arten', key: 'arten', label: 'Arten', Icon: FishIcon },
 ]
 
@@ -12,7 +13,7 @@ export function TabBar({ active }: { active: string }) {
       aria-label="Hauptnavigation"
       className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-bg/95 backdrop-blur pb-safe"
     >
-      <div className="mx-auto grid max-w-md grid-cols-3 pt-2.5 pb-2">
+      <div className="mx-auto grid max-w-md grid-cols-4 pt-2.5 pb-2">
         {tabs.map(({ href, key, label, Icon }) => {
           const current = active === key
           return (

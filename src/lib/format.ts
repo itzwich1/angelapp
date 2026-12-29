@@ -4,6 +4,10 @@ const nf2 = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2 })
 export const fmtLength = (cm: number) => `${nf1.format(cm)} cm`
 export const fmtWeight = (kg: number) => `${nf2.format(kg)} kg`
 
+export const fmtNumber = (n: number) => nf1.format(n)
+export const fmtPoints = (p: number) => `${nf1.format(p)} ${p === 1 ? 'Punkt' : 'Punkte'}`
+export const fmtFactor = (f: number) => f.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 3 })
+
 export function fmtDate(iso: string) {
   const [y, m, d] = iso.split('-')
   return `${d}.${m}.${y}`
@@ -26,6 +30,19 @@ export function parseNumber(value: string): number | undefined {
 
 export const monthName = (d = new Date()) => d.toLocaleDateString('de-DE', { month: 'long' })
 export const longToday = () => new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })
+
+const dayMonth = (iso: string, withYear: boolean) =>
+  new Date(iso).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', ...(withYear ? { year: 'numeric' } : {}) })
+
+/** Zeitraum in Worten, z. B. „20. bis 28. Dezember“; die Jahreszahl nur, wenn es nicht das laufende Jahr ist */
+export function fmtRange(start: string, end: string) {
+  const year = String(new Date().getFullYear())
+  const withYear = !start.startsWith(year) || !end.startsWith(year)
+  if (start.slice(0, 10) === end.slice(0, 10)) return dayMonth(start, withYear)
+  const from =
+    start.slice(0, 7) === end.slice(0, 7) ? `${Number(start.slice(8, 10))}.` : dayMonth(start, start.slice(0, 4) !== end.slice(0, 4))
+  return `${from} bis ${dayMonth(end, withYear)}`
+}
 
 /** Entfernung zwischen zwei Koordinaten in Metern */
 export function distance(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {

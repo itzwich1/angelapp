@@ -79,3 +79,21 @@
 @utility pb-safe {
   padding-bottom: env(safe-area-inset-bottom);
 }
+
+@utility badge {
+  border: 1px solid var(--color-accent-line);
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+@utility choice {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  accent-color: var(--color-accent);
+  color-scheme: dark;
+}
