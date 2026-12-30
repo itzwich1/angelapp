@@ -34,6 +34,15 @@ export const CupIcon = ({ size = 22 }) => (
 export const UserIcon = ({ size = 20 }) => (
   <svg {...base(size)}><circle cx="12" cy="8.5" r="3.5" /><path d="M5 20c.8-3.8 3.5-5.5 7-5.5s6.2 1.7 7 5.5" /></svg>
 )
+export const FriendsIcon = ({ size = 22 }) => (
+  <svg {...base(size)}>
+    <circle cx="9" cy="8.5" r="3.5" />
+    <path d="M2.5 19.5c.7-3.6 3.2-5.2 6.5-5.2s5.8 1.6 6.5 5.2M16 5.3a3.5 3.5 0 0 1 0 6.4M18.2 14.8c1.8.8 2.9 2.3 3.3 4.7" />
+  </svg>
+)
+export const LockIcon = ({ size = 18 }) => (
+  <svg {...base(size)}><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3" /></svg>
+)
 export const PlusIcon = ({ size = 20 }) => (
   <svg {...base(size)}><path d="M12 5v14M5 12h14" /></svg>
 )

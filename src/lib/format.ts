@@ -28,6 +28,13 @@ export function parseNumber(value: string): number | undefined {
   return value.trim() && Number.isFinite(n) && n > 0 ? n : undefined
 }
 
+/** „Heute, 07:40“, „Gestern, 15:10“ oder das Datum */
+export function fmtWhen(date: string, time?: string) {
+  const days = Math.round((Date.parse(todayIso()) - Date.parse(date)) / 86_400_000)
+  const day = days === 0 ? 'Heute' : days === 1 ? 'Gestern' : undefined
+  return day ? (time ? `${day}, ${time}` : day) : fmtDate(date)
+}
+
 export const monthName = (d = new Date()) => d.toLocaleDateString('de-DE', { month: 'long' })
 export const longToday = () => new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })
 

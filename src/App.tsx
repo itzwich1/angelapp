@@ -7,11 +7,16 @@ import { TournamentList } from './screens/TournamentList'
 import { TournamentForm } from './screens/TournamentForm'
 import { TournamentDetail } from './screens/TournamentDetail'
 import { TournamentAssign } from './screens/TournamentAssign'
+import { AddFriend } from './screens/AddFriend'
+import { FriendCatch } from './screens/FriendCatch'
+import { FriendProfile } from './screens/FriendProfile'
+import { FriendsFeed } from './screens/FriendsFeed'
+import { FinishLogin, SignedIn } from './screens/SignIn'
 import { SpeciesList } from './screens/SpeciesList'
 import { SpeciesDetail } from './screens/SpeciesDetail'
 
 export default function App() {
-  const [section = '', id, action] = useRoute()
+  const [section = '', id, action, sub] = useRoute()
   const num = id ? Number(id) : NaN
 
   let screen
@@ -38,6 +43,22 @@ export default function App() {
     screen = <TournamentDetail id={num} />
   } else if (section === 'turniere') {
     screen = <TournamentList />
+  } else if (section === 'anmelden') {
+    screen = <FinishLogin key={action} status={id} value={action ?? ''} />
+  } else if (section === 'freunde') {
+    screen = (
+      <SignedIn>
+        {id === 'hinzufuegen' ? (
+          <AddFriend />
+        ) : id === 'fang' && action && sub ? (
+          <FriendCatch key={sub} owner={action} id={sub} />
+        ) : id ? (
+          <FriendProfile key={id} id={id} />
+        ) : (
+          <FriendsFeed />
+        )}
+      </SignedIn>
+    )
   } else if (section === 'arten' && Number.isFinite(num)) {
     screen = <SpeciesDetail id={num} />
   } else if (section === 'arten') {
@@ -46,7 +67,7 @@ export default function App() {
     screen = <Dashboard />
   }
 
-  const active = section === 'turniere' ? 'turniere' : section === 'arten' || (section === 'fang' && id !== 'neu') ? 'arten' : section === 'fang' ? 'fang' : ''
+  const active = section === 'freunde' || section === 'anmelden' ? 'freunde' : section === 'turniere' ? 'turniere' : section === 'arten' || (section === 'fang' && id !== 'neu') ? 'arten' : section === 'fang' ? 'fang' : ''
   return (
     <>
       {screen}

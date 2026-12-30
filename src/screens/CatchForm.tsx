@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { addSpecies, db, requestPersistentStorage, type Catch } from '../lib/db'
+import { addCatch, addSpecies, db, requestPersistentStorage, updateCatch, type Catch } from '../lib/db'
 import { distance, fmtFactor, fmtNumber, fmtPoints, nowTime, parseNumber, todayIso } from '../lib/format'
 import { calcPoints, factorOf, mismatch, mismatchText } from '../lib/tournament'
 import { getCatchDraft, setCatchDraft } from '../lib/catchDraft'
@@ -186,10 +186,10 @@ export function CatchForm({ editId, forTournament }: { editId?: number; forTourn
       if (editId !== undefined) {
         const { createdAt: _keep, ...changes } = record
         void _keep
-        await db.catches.update(editId, changes)
+        await updateCatch(editId, changes)
         navigate(`/fang/${editId}`, true)
       } else {
-        const id = await db.catches.add(record as Catch)
+        const id = await addCatch(record)
         requestPersistentStorage()
         navigate(forTournament !== undefined && tournament?.id === forTournament ? `/turniere/${forTournament}` : `/fang/${id}`, true)
       }

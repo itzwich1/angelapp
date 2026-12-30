@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db } from '../lib/db'
+import { db, deleteCatch } from '../lib/db'
 import { fmtDate, fmtLength, fmtPoints, fmtWeight } from '../lib/format'
 import { best } from '../lib/stats'
 import { mismatch, pointsOf } from '../lib/tournament'
@@ -16,7 +16,8 @@ export function CatchDetail({ id }: { id: number }) {
     const species = await db.species.get(c.speciesId)
     const siblings = await db.catches.where('speciesId').equals(c.speciesId).toArray()
     const tournament = c.tournamentId === undefined ? undefined : await db.tournaments.get(c.tournamentId)
-    return { c, species, tournament, isRecord: best(siblings)?.id === c.id }
+    const petri = (await db.sync.where('catchId').equals(id).first())?.petri
+    return { c, species, tournament, petri, isRecord: best(siblings)?.id === c.id }
   }, [id])
 
   if (data === undefined) return <Screen>{null}</Screen>
@@ -26,10 +27,10 @@ export function CatchDetail({ id }: { id: number }) {
         <p className="pt-14 text-muted">Dieser Fang wurde gelöscht.</p>
       </Screen>
     )
-  const { c, species, tournament, isRecord } = data
+  const { c, species, tournament, petri, isRecord } = data
 
   async function remove() {
-    await db.catches.delete(c.id)
+    await deleteCatch(c.id)
     navigate(`/arten/${c.speciesId}`, true)
   }
 
@@ -38,6 +39,7 @@ export function CatchDetail({ id }: { id: number }) {
     ...(c.weight ? [['Gewicht', fmtWeight(c.weight)] as [string, string]] : []),
     ['Datum', fmtDate(c.date) + (c.time ? `, ${c.time} Uhr` : '')],
     ...(c.water ? [['Gewässer', c.water] as [string, string]] : []),
+    ...(petri ? [['Petri!', `von ${petri} ${petri === 1 ? 'Freund' : 'Freunden'}`] as [string, string]] : []),
   ]
 
   return (
