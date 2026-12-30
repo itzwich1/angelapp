@@ -17,8 +17,8 @@ Zum Testen auf dem Handy im selben WLAN: `npm run dev -- --host` und die angezei
 
 ## Funktionen
 
-- **Start:** Fänge im laufenden Jahr und Monat, größter Fisch, persönlicher Rekord pro Fischart, Knopf „Fang erfassen“ öffnet direkt die Kamera.
-- **Fang erfassen:** Foto, Fischart (Auswahl oder neue Art anlegen), Länge, optional Gewicht, Datum, Uhrzeit, Gewässer, aktueller Standort per GPS. Liegt ein früherer Fang in unter 1 km Entfernung, wird dessen Gewässername vorgeschlagen.
+- **Start:** Fänge im laufenden Jahr und Monat, größter Fisch, persönlicher Rekord pro Fischart, Knopf „Fang erfassen“ öffnet direkt die Kamera, der Knopf daneben die Fotogalerie.
+- **Fang erfassen:** Foto (Kamera oder Galerie), Fischart (Auswahl oder neue Art anlegen), Länge, optional Gewicht, Datum, Uhrzeit, Gewässer, aktueller Standort per GPS. Liegt ein früherer Fang in unter 1 km Entfernung, wird dessen Gewässername vorgeschlagen.
 - **Arten:** Jede gefangene Art mit dem ersten Foto. Antippen zeigt alle Fänge dieser Art mit Rekord und Durchschnitt.
 - **Turniere:** Turnier mit Zeitraum, Gewässer, zählenden Fischarten und Multiplikator je Art anlegen (Länge in cm × Multiplikator = Punkte). Gewertet werden alle Fänge zusammen oder nur der beste. Beim Erfassen eines Fangs wird ein passendes Turnier vorgeschlagen, vorhandene Fänge lassen sich nachträglich zuordnen. Ein Fang zählt für höchstens ein Turnier.
 - **Fang-Detail:** großes Foto, alle Angaben, Fangplatz auf der Karte, bearbeiten und löschen.

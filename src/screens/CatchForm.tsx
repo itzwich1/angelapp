@@ -8,6 +8,7 @@ import { processPhoto } from '../lib/image'
 import { navigate } from '../lib/router'
 import { takePendingPhoto } from '../lib/pendingPhoto'
 import { useObjectUrl } from '../lib/useObjectUrl'
+import { GalleryIcon } from '../components/Icons'
 import { CameraButton } from '../components/CameraButton'
 import { CameraIcon, ChevronDownIcon, CloseIcon, CupIcon, PinIcon } from '../components/Icons'
 import { Screen } from '../components/Screen'
@@ -236,8 +237,16 @@ export function CatchForm({ editId, forTournament }: { editId?: number; forTourn
           </span>
         )}
       </CameraButton>
+      <CameraButton
+        source="gallery"
+        onPhoto={handlePhoto}
+        className="mt-1 flex min-h-11 items-center gap-2 text-[13px] text-muted"
+      >
+        <GalleryIcon size={18} />
+        {photo ? 'Anderes Foto aus Galerie wählen' : 'Foto aus Galerie wählen'}
+      </CameraButton>
 
-      <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-5" noValidate>
+      <form onSubmit={onSubmit} className="mt-4 flex flex-col gap-5" noValidate>
         <label className="flex flex-col gap-1.5">
           <span className="eyebrow">Fischart</span>
           <div className="relative">

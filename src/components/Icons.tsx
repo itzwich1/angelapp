@@ -52,3 +52,6 @@ export const ChevronDownIcon = ({ size = 16 }) => (
 export const ChevronRightIcon = ({ size = 16 }) => (
   <svg {...base(size)}><path d="M9 6l6 6-6 6" /></svg>
 )
+export const GalleryIcon = ({ size = 22 }) => (
+  <svg {...base(size)}><rect x="4" y="5" width="16" height="14" rx="1.5" /><circle cx="9" cy="10" r="1.5" /><path d="M4 17l5-4 3 2.5 3.5-3.5 4.5 4" /></svg>
+)
