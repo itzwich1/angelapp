@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "angelapp-server",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  // Datenbank und Bilderspeicher legt Cloudflare beim ersten Deploy selbst an.
+  "d1_databases": [{ "binding": "DB" }],
+  "r2_buckets": [{ "binding": "PHOTOS" }],
+  "vars": {
+    // Adressen, von denen die App auf den Server zugreifen darf (durch Leerzeichen getrennt)
+    "APP_ORIGINS": "https://angelapp-94kg.netlify.app",
+    "MAX_USERS": "30"
+  }
+  // GOOGLE_CLIENT_ID und GOOGLE_CLIENT_SECRET werden in Cloudflare als Secrets eingetragen, siehe README.
+}

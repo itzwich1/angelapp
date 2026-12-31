@@ -1,37 +1,50 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { addSpecies, db, requestPersistentStorage, type Catch } from '../lib/db'
-import { distance, nowTime, parseNumber, todayIso } from '../lib/format'
+import { addCatch, addSpecies, db, requestPersistentStorage, updateCatch, type Catch } from '../lib/db'
+import { distance, fmtFactor, fmtNumber, fmtPoints, nowTime, parseNumber, todayIso } from '../lib/format'
+import { calcPoints, factorOf, mismatch, mismatchText } from '../lib/tournament'
+import { getCatchDraft, setCatchDraft } from '../lib/catchDraft'
 import { processPhoto } from '../lib/image'
 import { navigate } from '../lib/router'
 import { takePendingPhoto } from '../lib/pendingPhoto'
 import { useObjectUrl } from '../lib/useObjectUrl'
+import { GalleryIcon } from '../components/Icons'
 import { CameraButton } from '../components/CameraButton'
-import { CameraIcon, ChevronDownIcon, CloseIcon, PinIcon } from '../components/Icons'
+import { CameraIcon, ChevronDownIcon, CloseIcon, CupIcon, PinIcon } from '../components/Icons'
 import { Screen } from '../components/Screen'
+import { TournamentPicker } from '../components/TournamentPicker'
 
 const NEW_SPECIES = '__new__'
 
 type LocState = { status: 'idle' } | { status: 'loading' } | { status: 'ok'; lat: number; lng: number; acc: number } | { status: 'error'; msg: string }
 
-export function CatchForm({ editId }: { editId?: number }) {
+export function CatchForm({ editId, forTournament }: { editId?: number; forTournament?: number }) {
   const species = useLiveQuery(() => db.species.orderBy('name').toArray())
   const knownWaters = useLiveQuery(async () => {
     const all = await db.catches.toArray()
     return all
   })
 
-  const [loaded, setLoaded] = useState(editId === undefined)
-  const [photo, setPhoto] = useState<{ photo: Blob; thumb: Blob }>()
+  const tournaments = useLiveQuery(() => db.tournaments.orderBy('end').toArray())
+
+  // Zurück vom Anlegen eines Turniers: die begonnenen Eingaben wiederherstellen
+  const [draft] = useState(() => (getCatchDraft()?.editId === editId ? getCatchDraft() : undefined))
+  useEffect(() => setCatchDraft(undefined), [])
+
+  const [loaded, setLoaded] = useState(editId === undefined || !!draft)
+  const [photo, setPhoto] = useState<{ photo: Blob; thumb: Blob } | undefined>(draft?.photo)
   const [photoBusy, setPhotoBusy] = useState(false)
-  const [speciesId, setSpeciesId] = useState<string>('')
-  const [newSpecies, setNewSpecies] = useState('')
-  const [length, setLength] = useState('')
-  const [weight, setWeight] = useState('')
-  const [date, setDate] = useState(todayIso())
-  const [time, setTime] = useState(nowTime())
-  const [water, setWater] = useState('')
-  const [loc, setLoc] = useState<LocState>({ status: 'idle' })
+  const [speciesId, setSpeciesId] = useState<string>(draft?.speciesId ?? '')
+  const [newSpecies, setNewSpecies] = useState(draft?.newSpecies ?? '')
+  const [length, setLength] = useState(draft?.length ?? '')
+  const [weight, setWeight] = useState(draft?.weight ?? '')
+  const [date, setDate] = useState(draft?.date ?? todayIso())
+  const [time, setTime] = useState(draft?.time ?? nowTime())
+  const [water, setWater] = useState(draft?.water ?? '')
+  const [loc, setLoc] = useState<LocState>(draft?.location ? { status: 'ok', ...draft.location } : { status: 'idle' })
+  /** undefined: Vorschlag übernehmen, null: bewusst kein Turnier */
+  const [tournamentChoice, setTournamentChoice] = useState<number | null | undefined>(draft?.tournament)
+  const [picking, setPicking] = useState(false)
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
 
@@ -46,7 +59,7 @@ export function CatchForm({ editId }: { editId?: number }) {
 
   // Beim Bearbeiten bestehende Daten laden
   useEffect(() => {
-    if (editId === undefined) return
+    if (editId === undefined || draft) return
     db.catches.get(editId).then((c) => {
       if (!c) return navigate('/', true)
       if (c.photo && c.thumb) setPhoto({ photo: c.photo, thumb: c.thumb })
@@ -57,9 +70,10 @@ export function CatchForm({ editId }: { editId?: number }) {
       setTime(c.time ?? '')
       setWater(c.water ?? '')
       if (c.lat !== undefined && c.lng !== undefined) setLoc({ status: 'ok', lat: c.lat, lng: c.lng, acc: 0 })
+      setTournamentChoice(c.tournamentId ?? null)
       setLoaded(true)
     })
-  }, [editId])
+  }, [editId, draft])
 
   // Ohne Auswahl die zuletzt gefangene Art vorschlagen
   useEffect(() => {
@@ -75,6 +89,31 @@ export function CatchForm({ editId }: { editId?: number }) {
     knownWaters?.forEach((c) => c.water && names.add(c.water))
     return [...names].sort((a, b) => a.localeCompare(b, 'de'))
   }, [knownWaters])
+
+  const info = { speciesId: speciesId && speciesId !== NEW_SPECIES ? Number(speciesId) : undefined, date, time: time || undefined }
+  // Vorschlag: das Turnier, aus dem man kommt, sonst das passende, das als Erstes endet
+  const fitting = tournaments?.filter((t) => date && !mismatch(t, info)) ?? []
+  const suggested = fitting.find((t) => t.id === forTournament) ?? fitting[0]
+  const tournament = tournamentChoice === undefined ? suggested : tournaments?.find((t) => t.id === tournamentChoice)
+  const tournamentMismatch = tournament && mismatch(tournament, info)
+  const cm = parseNumber(length)
+
+  function createTournament() {
+    setCatchDraft({
+      editId,
+      photo,
+      speciesId,
+      newSpecies,
+      length,
+      weight,
+      date,
+      time,
+      water,
+      location: loc.status === 'ok' ? { lat: loc.lat, lng: loc.lng, acc: loc.acc } : undefined,
+      tournament: tournamentChoice,
+    })
+    navigate('/turniere/neu')
+  }
 
   async function handlePhoto(file: File) {
     setPhotoBusy(true)
@@ -141,17 +180,18 @@ export function CatchForm({ editId }: { editId?: number }) {
         lng: loc.status === 'ok' ? loc.lng : undefined,
         photo: photo?.photo,
         thumb: photo?.thumb,
+        tournamentId: tournament?.id,
         createdAt: Date.now(),
       }
       if (editId !== undefined) {
         const { createdAt: _keep, ...changes } = record
         void _keep
-        await db.catches.update(editId, changes)
+        await updateCatch(editId, changes)
         navigate(`/fang/${editId}`, true)
       } else {
-        const id = await db.catches.add(record as Catch)
+        const id = await addCatch(record)
         requestPersistentStorage()
-        navigate(`/fang/${id}`, true)
+        navigate(forTournament !== undefined && tournament?.id === forTournament ? `/turniere/${forTournament}` : `/fang/${id}`, true)
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Speichern fehlgeschlagen.')
@@ -197,8 +237,16 @@ export function CatchForm({ editId }: { editId?: number }) {
           </span>
         )}
       </CameraButton>
+      <CameraButton
+        source="gallery"
+        onPhoto={handlePhoto}
+        className="mt-1 flex min-h-11 items-center gap-2 text-[13px] text-muted"
+      >
+        <GalleryIcon size={18} />
+        {photo ? 'Anderes Foto aus Galerie wählen' : 'Foto aus Galerie wählen'}
+      </CameraButton>
 
-      <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-5" noValidate>
+      <form onSubmit={onSubmit} className="mt-4 flex flex-col gap-5" noValidate>
         <label className="flex flex-col gap-1.5">
           <span className="eyebrow">Fischart</span>
           <div className="relative">
@@ -292,17 +340,58 @@ export function CatchForm({ editId }: { editId?: number }) {
           {loc.status === 'error' && <span className="text-[13px] text-danger">{loc.msg}</span>}
         </div>
 
-        {error && (
-          <p role="alert" className="text-sm text-danger">
-            {error}
-          </p>
-        )}
+        <div className="flex flex-col gap-1.5">
+          <span id="tournament-label" className="eyebrow">
+            Zählt für Turnier
+          </span>
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            aria-labelledby="tournament-label tournament-value"
+            onClick={() => setPicking(true)}
+            className={`flex min-h-11 items-center gap-2.5 border-b border-field pb-1 text-left text-base ${tournament ? 'text-ink' : 'text-muted'}`}
+          >
+            <CupIcon size={20} />
+            <span id="tournament-value" className="min-w-0 flex-1 truncate">
+              {tournament?.name ?? 'Kein Turnier'}
+            </span>
+            <span className="text-muted">
+              <ChevronDownIcon />
+            </span>
+          </button>
+          {tournament && tournamentMismatch && (
+            <p className="text-xs leading-relaxed text-danger">Dieser Fang bekommt keine Punkte: {mismatchText[tournamentMismatch]}.</p>
+          )}
+          {tournament && !tournamentMismatch && (
+            <>
+              {tournamentChoice === undefined && (
+                <p className="text-xs leading-relaxed text-muted">Vorgeschlagen, weil Datum und Fischart zum Turnier passen.</p>
+              )}
+              <div
+                aria-live="polite"
+                className="mt-2.5 flex items-baseline justify-between gap-3 rounded-[14px] border border-accent-line px-4 py-3.5"
+              >
+                <span className="text-[13px] text-muted">
+                  {cm ? `${fmtNumber(cm)} cm × ${fmtFactor(factorOf(tournament, info.speciesId))}` : 'Punkte erscheinen mit der Länge'}
+                </span>
+                <span className="shrink-0 font-display text-[22px] leading-tight text-accent">
+                  {cm ? fmtPoints(calcPoints(cm, factorOf(tournament, info.speciesId))) : '–'}
+                </span>
+              </div>
+            </>
+          )}
+        </div>
 
         <div className="fixed inset-x-0 bottom-0 z-10 bg-bg/95 pt-3 pb-[calc(env(safe-area-inset-bottom)+20px)] backdrop-blur">
           <div className="mx-auto max-w-md px-7">
+            {error && (
+              <p role="alert" className="pb-3 text-sm text-danger">
+                {error}
+              </p>
+            )}
             <button
               type="submit"
-              disabled={saving || photoBusy}
+              disabled={saving || photoBusy || !tournaments}
               className="h-14 w-full rounded-[14px] bg-ink text-[15px] font-medium text-bg disabled:opacity-50"
             >
               {saving ? 'Wird gespeichert …' : 'Fang speichern'}
@@ -310,6 +399,17 @@ export function CatchForm({ editId }: { editId?: number }) {
           </div>
         </div>
       </form>
+
+      {picking && (
+        <TournamentPicker
+          tournaments={tournaments ?? []}
+          value={tournament?.id}
+          info={info}
+          onChange={setTournamentChoice}
+          onClose={() => setPicking(false)}
+          onCreate={createTournament}
+        />
+      )}
     </Screen>
   )
 }

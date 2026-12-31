@@ -5,7 +5,7 @@ import { best, summarize } from '../lib/stats'
 import { navigate } from '../lib/router'
 import { setPendingPhoto } from '../lib/pendingPhoto'
 import { CameraButton } from '../components/CameraButton'
-import { CameraIcon, PinIcon } from '../components/Icons'
+import { CameraIcon, GalleryIcon, PinIcon } from '../components/Icons'
 import { Screen } from '../components/Screen'
 
 const display = 'font-display tracking-[-0.02em]'
@@ -109,13 +109,21 @@ export function Dashboard() {
       </section>
 
       <div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+84px)] z-10 bg-gradient-to-t from-bg via-bg/90 to-transparent pt-6 pb-6">
-        <div className="mx-auto max-w-md px-7">
+        <div className="mx-auto flex max-w-md gap-2.5 px-7">
           <CameraButton
             onPhoto={onPhoto}
-            className="flex h-14 w-full items-center justify-center gap-2.5 rounded-[14px] bg-ink text-[15px] font-medium text-bg active:opacity-90"
+            className="flex h-14 flex-1 items-center justify-center gap-2.5 rounded-[14px] bg-ink text-[15px] font-medium text-bg active:opacity-90"
           >
             <CameraIcon size={20} />
             Fang erfassen
+          </CameraButton>
+          <CameraButton
+            source="gallery"
+            onPhoto={onPhoto}
+            ariaLabel="Fang mit Foto aus der Galerie erfassen"
+            className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[14px] border border-field bg-surface text-ink active:opacity-90"
+          >
+            <GalleryIcon size={22} />
           </CameraButton>
         </div>
       </div>
