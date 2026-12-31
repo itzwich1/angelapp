@@ -1,9 +1,10 @@
 import { useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { api, ApiError, deleteAccount, logout, messageOf, useMe, type FriendLists, type Person } from '../lib/api'
+import { API, api, ApiError, deleteAccount, logout, messageOf, useMe, type FriendLists, type Person } from '../lib/api'
 import { countPending, getSyncError, onSyncError } from '../lib/sync'
 import { useRemote } from '../lib/useRemote'
 import { Avatar } from '../components/Avatar'
+import { DemoNote } from '../components/DemoNote'
 import { ConfirmButton } from '../components/ConfirmButton'
 import { BackIcon } from '../components/Icons'
 import { Screen } from '../components/Screen'
@@ -94,6 +95,7 @@ export function AddFriend() {
         Freunde
       </a>
       <h1 className="mt-1 font-display text-[32px] font-medium leading-tight tracking-[-0.02em]">Freund hinzufügen</h1>
+      <DemoNote>Suche zum Ausprobieren nach „erik_angelt“.</DemoNote>
 
       <form onSubmit={search} className="mt-6 flex items-end gap-4">
         <label className="flex min-w-0 flex-1 flex-col gap-1.5">
@@ -158,23 +160,27 @@ export function AddFriend() {
         <p className="mt-1.5 text-[13px] leading-relaxed text-muted">
           Gib den Namen weiter, damit Freunde dich finden. Deine Fänge sehen nur bestätigte Freunde.
         </p>
-        <p role="status" className="mt-3 text-[13px] leading-relaxed text-muted">
-          {pending === undefined
-            ? ''
-            : pending === 0
-              ? 'Alle Fänge sind online gesichert.'
-              : `${pending} ${pending === 1 ? 'Fang ist' : 'Fänge sind'} noch nicht online gesichert.${syncError ? ` ${syncError}` : ''}`}
-        </p>
-        <div className="mt-3 flex flex-wrap items-center gap-x-6">
-          <button type="button" onClick={() => void logout()} className="min-h-11 text-sm">
-            Abmelden
-          </button>
-          <ConfirmButton
-            label="Konto löschen"
-            question="Konto, Freunde und alle online gesicherten Fänge löschen? Die Fänge auf diesem Gerät bleiben."
-            onConfirm={() => void act(deleteAccount)}
-          />
-        </div>
+        {API && (
+          <>
+            <p role="status" className="mt-3 text-[13px] leading-relaxed text-muted">
+              {pending === undefined
+                ? ''
+                : pending === 0
+                  ? 'Alle Fänge sind online gesichert.'
+                  : `${pending} ${pending === 1 ? 'Fang ist' : 'Fänge sind'} noch nicht online gesichert.${syncError ? ` ${syncError}` : ''}`}
+            </p>
+            <div className="mt-3 flex flex-wrap items-center gap-x-6">
+              <button type="button" onClick={() => void logout()} className="min-h-11 text-sm">
+                Abmelden
+              </button>
+              <ConfirmButton
+                label="Konto löschen"
+                question="Konto, Freunde und alle online gesicherten Fänge löschen? Die Fänge auf diesem Gerät bleiben."
+                onConfirm={() => void act(deleteAccount)}
+              />
+            </div>
+          </>
+        )}
       </section>
     </Screen>
   )

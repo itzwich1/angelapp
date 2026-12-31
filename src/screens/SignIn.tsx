@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
-import { API, finishLogin, getMe, logout, messageOf, saveProfile, startLogin, useMe } from '../lib/api'
+import { finishLogin, getMe, logout, messageOf, saveProfile, startLogin, useMe } from '../lib/api'
 import { navigate } from '../lib/router'
 import { Screen } from '../components/Screen'
 
@@ -9,12 +9,6 @@ const title = 'font-display text-[28px] font-medium leading-tight tracking-[-0.0
 /** Zeigt den Inhalt erst, wenn man angemeldet ist und einen Benutzernamen hat */
 export function SignedIn({ children }: { children: ReactNode }) {
   const me = useMe()
-  if (!API)
-    return (
-      <Screen>
-        <p className="pt-14 text-sm text-muted">Freunde sind in dieser Version der App noch nicht eingerichtet.</p>
-      </Screen>
-    )
   if (!me) return <SignIn />
   if (!me.username) return <ChooseName />
   return children

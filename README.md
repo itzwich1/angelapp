@@ -35,7 +35,7 @@ Wer sich im Reiter „Freunde“ anmeldet, dessen Fänge und Fotos werden zusät
 - **Freunde** findet man über den genauen Benutzernamen. Erst wenn die Anfrage angenommen ist, sieht man die Fänge des anderen.
 - **Fangplatz:** Die Koordinaten werden nur für den Besitzer gesichert. Freunde bekommen das Gewässer, nie die Koordinaten.
 
-Der Server liegt in `server/` (Cloudflare Workers, D1 als Datenbank, R2 für Fotos). Ohne `VITE_API_URL` blendet die App den Reiter „Freunde“ aus.
+Der Server liegt in `server/` (Cloudflare Workers, D1 als Datenbank, R2 für Fotos). Ohne `VITE_API_URL` zeigt der Reiter „Freunde“ erfundene Beispiele (`src/lib/demo.ts`), ohne Anmeldung und ohne etwas hochzuladen.
 
 ### Server einrichten (einmalig)
 
