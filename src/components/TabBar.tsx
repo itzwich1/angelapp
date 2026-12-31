@@ -1,11 +1,9 @@
-import { API } from '../lib/api'
 import { CameraIcon, CupIcon, FishIcon, FriendsIcon, HomeIcon } from './Icons'
 
 const tabs = [
   { href: '#/', key: '', label: 'Start', Icon: HomeIcon },
   { href: '#/fang/neu', key: 'fang', label: 'Fang', Icon: CameraIcon },
-  // Ohne Server gibt es keine Freunde, dann bleibt der Reiter weg
-  ...(API ? [{ href: '#/freunde', key: 'freunde', label: 'Freunde', Icon: FriendsIcon }] : []),
+  { href: '#/freunde', key: 'freunde', label: 'Freunde', Icon: FriendsIcon },
   { href: '#/turniere', key: 'turniere', label: 'Turniere', Icon: CupIcon },
   { href: '#/arten', key: 'arten', label: 'Arten', Icon: FishIcon },
 ]

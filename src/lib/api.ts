@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from 'react'
 import { db } from './db'
+import { demoAnswer, demoMe, demoPhoto } from './demo'
 
-/** Adresse des Servers. Leer: Freunde und Online-Speicher sind nicht eingerichtet. */
+/** Adresse des Servers. Leer: kein Online-Speicher, der Reiter „Freunde“ zeigt erfundene Beispiele. */
 export const API = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '')
 
 export interface Me {
@@ -88,12 +89,17 @@ export const onSession = (l: () => void) => {
   listeners.add(l)
   return () => void listeners.delete(l)
 }
-export const getMe = () => session?.user
+export const getMe = () => (API ? session?.user : demoMe)
 export const useMe = () => useSyncExternalStore(onSession, getMe)
 
 // ---------- Anfragen ----------
 
 export async function request(method: string, path: string, data?: unknown): Promise<Response> {
+  if (!API) {
+    const answer = demoAnswer(method, path, data)
+    if (answer === undefined) throw new ApiError('not_found', 404)
+    return Response.json(answer)
+  }
   const token = session?.token
   let res: Response
   try {
@@ -171,6 +177,7 @@ const MAX_PHOTOS = 200
 
 /** Lädt ein Foto und hält es auf dem Gerät, damit es nur einmal übertragen wird */
 export async function friendPhoto(c: FriendCatchData, kind: 'photo' | 'thumb'): Promise<Blob> {
+  if (!API) return demoPhoto(c, kind)
   const path = `/catches/${c.user.id}/${c.id}/${kind}?v=${c.version}`
   const cache = 'caches' in window ? await caches.open(PHOTO_CACHE).catch(() => undefined) : undefined
   const hit = await cache?.match(API + path)

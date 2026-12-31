@@ -5,6 +5,7 @@ import { setRemote, useRemote } from '../lib/useRemote'
 import { Avatar } from '../components/Avatar'
 import { FriendPhoto } from '../components/FriendPhoto'
 import { ChevronRightIcon, FishIcon, PlusIcon } from '../components/Icons'
+import { DemoNote } from '../components/DemoNote'
 import { PetriButton } from '../components/PetriButton'
 import { Screen } from '../components/Screen'
 
@@ -26,6 +27,7 @@ export function FriendsFeed() {
           <PlusIcon size={22} />
         </a>
       </header>
+      <DemoNote>Diese Freunde und Fänge sind erfunden. Echte Konten kommen später.</DemoNote>
 
       {incoming > 0 && (
         <a href="#/freunde/hinzufuegen" className="mt-5 flex min-h-12 items-center justify-between rounded-[14px] border border-accent-line px-4 text-sm text-accent">
